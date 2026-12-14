@@ -53,7 +53,7 @@ int main ()
 		game->bird.velocity += GRAVITY * dt;
 		if(game->bird.velocity > MAX_FALL_SPEED)
 		{
-			game->bird.velocity > MAX_FALL_SPEED;
+			game->bird.velocity = MAX_FALL_SPEED;
 		}
 		game->bird.position.y += game->bird.velocity * dt;
 		// drawing
