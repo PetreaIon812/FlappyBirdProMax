@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #define GRAVITY 1200.0f
 #define FLAP_SPEED 400.0f
+#define MAX_FALL_SPEED 600.0f
 typedef struct {
     float x;
     float y;
