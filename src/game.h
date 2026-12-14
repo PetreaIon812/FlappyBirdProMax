@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 #include <stdbool.h>
+#define GRAVITY 1200.0f
 typedef struct {
     float x;
     float y;
