@@ -2,6 +2,7 @@
 #define GAME_H
 #include <stdbool.h>
 #define GRAVITY 1200.0f
+#define FLAP_SPEED 400.0f
 typedef struct {
     float x;
     float y;

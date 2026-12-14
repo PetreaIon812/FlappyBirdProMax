@@ -45,6 +45,10 @@ int main ()
 	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
 		// UPDATE
+		// INPUT
+		if(IsKeyPressed(KEY_SPACE)){
+			game->bird.velocity = -FLAP_SPEED;
+		}
 		float dt = GetFrameTime();
 		game->bird.velocity += GRAVITY * dt;
 		game->bird.position.y += game->bird.velocity * dt;
