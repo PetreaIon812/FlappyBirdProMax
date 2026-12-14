@@ -118,7 +118,9 @@ endif
 GENERATED :=
 OBJECTS :=
 
+GENERATED += $(OBJDIR)/bird.o
 GENERATED += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/bird.o
 OBJECTS += $(OBJDIR)/main.o
 
 # Rules
@@ -183,6 +185,9 @@ endif
 # File Rules
 # #############################################
 
+$(OBJDIR)/bird.o: src/bird.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: src/main.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"

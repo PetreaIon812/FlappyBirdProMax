@@ -9,6 +9,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 #include "raylib.h"
 #include "game.h"
+#include "bird.h"
 #include <stdlib.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 
@@ -29,12 +30,7 @@ int main ()
 
 	//Starting values for the bird
 	game->state = STATE_READY;
-	game->bird.position.x = 100;
-	game->bird.position.y = 300;
-	game->bird.velocity = 0;
-	game->bird.width = 30;
-	game->bird.height = 30;
-	game->bird.alive = true;
+	bird_init(&game->bird);
 
 	// Utility function from resource_dir.h to find the resources folder and set it as the current working directory so we can load from it
 	SearchAndSetResourceDir("resources");
@@ -47,15 +43,10 @@ int main ()
 		// UPDATE
 		// INPUT
 		if(IsKeyPressed(KEY_SPACE)){
-			game->bird.velocity = -FLAP_SPEED;
+			bird_flap(&game->bird);
 		}
 		float dt = GetFrameTime();
-		game->bird.velocity += GRAVITY * dt;
-		if(game->bird.velocity > MAX_FALL_SPEED)
-		{
-			game->bird.velocity = MAX_FALL_SPEED;
-		}
-		game->bird.position.y += game->bird.velocity * dt;
+		bird_update(&game->bird, dt);
 		// drawing
 		BeginDrawing();
 
