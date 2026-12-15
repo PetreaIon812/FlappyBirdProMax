@@ -40,6 +40,7 @@ int main ()
 		CloseWindow();
 		return 1;
 	}
+	pipes_reset(game->pipes);
 
 	// Utility function from resource_dir.h to find the resources folder and set it as the current working directory so we can load from it
 	SearchAndSetResourceDir("resources");
@@ -90,6 +91,7 @@ int main ()
 				if(IsKeyPressed(KEY_SPACE))
 				{
 					bird_init(&game->bird);
+					pipes_reset(game->pipes);
 					game->state = STATE_READY;
 				}
 			break;
