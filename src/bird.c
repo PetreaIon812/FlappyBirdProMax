@@ -21,3 +21,16 @@ void bird_update(Bird *bird, float dt){
     }
     bird->position.y += bird->velocity * dt;
 }
+
+bool bird_out_of_bounds(const Bird *bird)
+{
+    if(bird->position.y < 0)
+    {
+        return true; // hit the ceiling
+    }
+    if(bird->position.y + bird->height > SCREEN_HEIGHT)
+    {
+        return true; //hit the floor
+    }
+    return false;
+}

@@ -4,6 +4,8 @@
 #define GRAVITY 1200.0f
 #define FLAP_SPEED 400.0f
 #define MAX_FALL_SPEED 600.0f
+#define SCREEN_WIDTH 800
+#define SCREEN_HEIGHT 600
 typedef struct {
     float x;
     float y;

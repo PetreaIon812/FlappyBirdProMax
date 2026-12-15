@@ -63,6 +63,11 @@ int main ()
 				game->state = STATE_PAUSED;
 			}
 			bird_update(&game->bird, dt);
+			if(bird_out_of_bounds(&game->bird))
+			{
+				game->bird.alive = false;
+				game->state = STATE_GAME_OVER;
+			}
 			break;
 
 			case STATE_PAUSED:
@@ -73,6 +78,11 @@ int main ()
 			break;
 
 			case STATE_GAME_OVER:
+				if(IsKeyPressed(KEY_SPACE))
+				{
+					bird_init(&game->bird);
+					game->state = STATE_READY;
+				}
 			break;
 		}
 		// drawing
