@@ -41,12 +41,40 @@ int main ()
 	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
 		// UPDATE
-		// INPUT
-		if(IsKeyPressed(KEY_SPACE)){
-			bird_flap(&game->bird);
-		}
 		float dt = GetFrameTime();
-		bird_update(&game->bird, dt);
+
+		switch (game->state)
+		{
+			case STATE_READY:
+			if(IsKeyPressed(KEY_SPACE))
+			{
+				game->state = STATE_PLAYING;
+				bird_flap(&game->bird);
+			}
+			break;
+
+			case STATE_PLAYING:
+			if(IsKeyPressed(KEY_SPACE))
+			{
+				bird_flap(&game->bird);
+			}
+			if(IsKeyPressed(KEY_P))
+			{
+				game->state = STATE_PAUSED;
+			}
+			bird_update(&game->bird, dt);
+			break;
+
+			case STATE_PAUSED:
+			if(IsKeyPressed(KEY_P))
+			{
+				game->state = STATE_PLAYING;
+			}
+			break;
+
+			case STATE_GAME_OVER:
+			break;
+		}
 		// drawing
 		BeginDrawing();
 
