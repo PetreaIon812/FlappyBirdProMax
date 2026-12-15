@@ -12,8 +12,16 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "bird.h"
 #include "render.h"
 #include "pipes.h"
+#include "highscore.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
+
+// best score is stored next to the executable, so it survives runs
+// and does not depend on the current working directory
+#define BEST_SCORE_FILE "bestscore.dat"
+//raylib's GetApplicationDirectory() can return paths up to 4096 bytes on Linux
+#define BEST_SCORE_PATH_SIZE 4200
 
 int main ()
 {
@@ -42,6 +50,13 @@ int main ()
 	}
 	pipes_reset(game->pipes);
 	game->pipeSpeed = PIPE_SPEED;
+
+	//load the best score saved by a previous run
+	//a missing or malformed file simply gives 0
+	char bestScorePath[BEST_SCORE_PATH_SIZE];
+	snprintf(bestScorePath, sizeof(bestScorePath), "%s%s",
+		GetApplicationDirectory(), BEST_SCORE_FILE);
+	game->bestScore = highscore_load(bestScorePath);
 
 	// Utility function from resource_dir.h to find the resources folder and set it as the current working directory so we can load from it
 	SearchAndSetResourceDir("resources");
@@ -81,6 +96,13 @@ int main ()
 			if(!isBirdPipeCollided && checkBirdScoreWithPipes(game->pipes,birdRectangle))
 			{
 				game->score++;
+				//track the best score and persist it as soon as it improves
+				if(game->score > game->bestScore)
+				{
+					game->bestScore = game->score;
+					//best effort: if saving fails the game keeps playing
+					highscore_save(bestScorePath, game->bestScore);
+				}
 			}
 			if(bird_out_of_bounds(&game->bird) || isBirdPipeCollided)
 			{

@@ -119,10 +119,12 @@ GENERATED :=
 OBJECTS :=
 
 GENERATED += $(OBJDIR)/bird.o
+GENERATED += $(OBJDIR)/highscore.o
 GENERATED += $(OBJDIR)/main.o
 GENERATED += $(OBJDIR)/pipes.o
 GENERATED += $(OBJDIR)/render.o
 OBJECTS += $(OBJDIR)/bird.o
+OBJECTS += $(OBJDIR)/highscore.o
 OBJECTS += $(OBJDIR)/main.o
 OBJECTS += $(OBJDIR)/pipes.o
 OBJECTS += $(OBJDIR)/render.o
@@ -190,6 +192,9 @@ endif
 # #############################################
 
 $(OBJDIR)/bird.o: src/bird.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/highscore.o: src/highscore.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: src/main.c

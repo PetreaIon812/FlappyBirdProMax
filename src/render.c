@@ -31,10 +31,12 @@ switch (game->state)
 {
     case STATE_READY:
     draw_centered_text("Press SPACE to start", 250, 20, WHITE);
+    draw_centered_text(TextFormat("BEST: %d", game->bestScore), 285, 20, LIGHTGRAY);
     break;
 
     case STATE_PLAYING:
     draw_centered_text(TextFormat("%d", game->score), 40, 40, WHITE);
+    draw_centered_text(TextFormat("BEST: %d", game->bestScore), 85, 20, LIGHTGRAY);
     break;
 
     case STATE_PAUSED:
@@ -43,8 +45,10 @@ switch (game->state)
     break;
 
     case STATE_GAME_OVER:
-    draw_centered_text("GAME OVER", 230, 40, RED);
-    draw_centered_text("Press SPACE to restart", 290, 20, WHITE);
+    draw_centered_text("GAME OVER", 200, 40, RED);
+    draw_centered_text(TextFormat("SCORE: %d", game->score), 250, 24, WHITE);
+    draw_centered_text(TextFormat("BEST: %d", game->bestScore), 280, 24, LIGHTGRAY);
+    draw_centered_text("Press SPACE to restart", 330, 20, WHITE);
     break;
 }
 }
