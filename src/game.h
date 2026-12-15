@@ -6,6 +6,12 @@
 #define MAX_FALL_SPEED 600.0f
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 600
+#define PIPE_CAPACITY 5
+#define PIPE_WIDTH 70.0f
+#define PIPE_GAP 170.0f
+#define PIPE_SPACING 280.0f
+#define PIPE_SPEED 180.0f
+#define GAP_MARGIN 80.0f
 typedef struct {
     float x;
     float y;

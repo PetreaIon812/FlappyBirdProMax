@@ -120,9 +120,11 @@ OBJECTS :=
 
 GENERATED += $(OBJDIR)/bird.o
 GENERATED += $(OBJDIR)/main.o
+GENERATED += $(OBJDIR)/pipes.o
 GENERATED += $(OBJDIR)/render.o
 OBJECTS += $(OBJDIR)/bird.o
 OBJECTS += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/pipes.o
 OBJECTS += $(OBJDIR)/render.o
 
 # Rules
@@ -191,6 +193,9 @@ $(OBJDIR)/bird.o: src/bird.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: src/main.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/pipes.o: src/pipes.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/render.o: src/render.c
