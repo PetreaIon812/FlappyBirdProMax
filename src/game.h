@@ -12,6 +12,8 @@
 #define PIPE_SPACING 280.0f
 #define PIPE_SPEED 180.0f
 #define GAP_MARGIN 80.0f
+#define SCORE_ZONE_WIDTH 10.0f
+#include <raylib.h>
 typedef struct {
     float x;
     float y;
@@ -32,6 +34,9 @@ typedef struct {
     float width;
     bool scored;
     bool active;
+    Rectangle topPipe;
+    Rectangle bottomPipe;
+    Rectangle scoreRectangle;
 }PipePair;
 
 typedef enum{

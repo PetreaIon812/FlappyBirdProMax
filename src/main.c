@@ -75,7 +75,14 @@ int main ()
 			}
 			bird_update(&game->bird, dt);
 			pipes_update(game->pipes, game->pipeSpeed, dt);
-			if(bird_out_of_bounds(&game->bird))
+			Rectangle birdRectangle = getBirdRectangle(&game->bird);
+			bool isBirdPipeCollided = checkBirdCollisionWithPipes(game->pipes,birdRectangle);
+			//only earn the point if the bird is not crashing into a pipe this frame
+			if(!isBirdPipeCollided && checkBirdScoreWithPipes(game->pipes,birdRectangle))
+			{
+				game->score++;
+			}
+			if(bird_out_of_bounds(&game->bird) || isBirdPipeCollided)
 			{
 				game->bird.alive = false;
 				game->state = STATE_GAME_OVER;
@@ -95,6 +102,7 @@ int main ()
 					bird_init(&game->bird);
 					pipes_reset(game->pipes);
 					game->pipeSpeed = PIPE_SPEED;
+					game->score = 0;
 					game->state = STATE_READY;
 				}
 			break;

@@ -34,3 +34,12 @@ bool bird_out_of_bounds(const Bird *bird)
     }
     return false;
 }
+Rectangle getBirdRectangle(Bird *bird)
+{
+    return (Rectangle){
+        (int)bird->position.x,
+        (int)bird->position.y,
+        (int)bird->width,
+        (int)bird->height
+    };
+}

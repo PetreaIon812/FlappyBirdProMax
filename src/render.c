@@ -19,8 +19,7 @@ void render_game(const Game *game)
         // top pipe:from the top of the screen down to the gap
         DrawRectangle((int)pipe->x, 0, (int)pipe->width, (int)gapTop, GREEN);
         // bottom pipe: from the gap down to the bottom of the screen
-        DrawRectangle((int)pipe->x, (int)gapBottom, (int)pipe->width,
-    (int)(SCREEN_HEIGHT - gapBottom), GREEN);
+        DrawRectangle((int)pipe->x, (int)gapBottom, (int)pipe->width,(int)(SCREEN_HEIGHT - gapBottom), GREEN);
     }
 
     //Draw the bird
@@ -35,6 +34,7 @@ switch (game->state)
     break;
 
     case STATE_PLAYING:
+    draw_centered_text(TextFormat("%d", game->score), 40, 40, WHITE);
     break;
 
     case STATE_PAUSED:

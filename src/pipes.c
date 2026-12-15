@@ -1,6 +1,6 @@
 #include "pipes.h"
 #include <stdlib.h>
-#include "raylib.h"
+#include <raylib.h>
 
 PipePool *pipes_create(int capacity)
 {
@@ -46,6 +46,27 @@ static float random_gap_center(float gapSize)
     int maxY =(int)(SCREEN_HEIGHT - GAP_MARGIN - gapSize/2);
     return (float)GetRandomValue(minY, maxY);
 }
+Rectangle getPipeRectangle(PipePair *pipe,int isTop)
+{
+    float gapTop = pipe->gapCenterY - pipe->gapSize /2;
+    float gapBottom = pipe->gapCenterY + pipe->gapSize /2;
+
+    if(!isTop)//Return bottom rectangle
+        return (Rectangle){(float)pipe->x, (float)gapBottom,(float) pipe->width,(float)(SCREEN_HEIGHT - gapBottom)};
+
+    return (Rectangle){(float)pipe->x, 0, (float)pipe->width, (float)gapTop};
+
+}
+Rectangle getScoreRectangle(PipePair *pipe)
+{
+    float gapTop = pipe->gapCenterY - pipe->gapSize /2;
+
+    // score zone: just past the right edge of the pipe,
+    // as tall as the gap, so it triggers when the bird clears the pipe
+    return (Rectangle){(float)(pipe->x + pipe->width), (float)gapTop,
+        (float)SCORE_ZONE_WIDTH, (float)pipe->gapSize};
+}
+
 void pipes_reset(PipePool *pool)
 {
     for (int i = 0; i < pool->capacity; i++)
@@ -57,6 +78,9 @@ void pipes_reset(PipePool *pool)
         pipe->gapCenterY = random_gap_center(pipe->gapSize);
         pipe->scored = false;
         pipe->active = true;
+        pipe->bottomPipe = getPipeRectangle(pipe,0);
+        pipe->topPipe = getPipeRectangle(pipe,1);
+        pipe->scoreRectangle = getScoreRectangle(pipe);
     }
     pool->activeCount = pool->capacity;
 }
@@ -90,5 +114,40 @@ void pipes_update(PipePool *pool, float speed, float dt)
             pipe->gapCenterY = random_gap_center(pipe->gapSize);
             pipe-> scored = false;
         }
+
+        // keep the stored rectangles in sync with the pipe position
+        pipe->topPipe = getPipeRectangle(pipe,1);
+        pipe->bottomPipe = getPipeRectangle(pipe,0);
+        pipe->scoreRectangle = getScoreRectangle(pipe);
     }
+}
+bool checkBirdCollisionWithPipes(PipePool *pool,Rectangle bird)
+{
+    for(int i = 0; i < pool->activeCount; i++)
+    {
+        PipePair *pipe = &pool->pipes[i];
+        bool isColliding = CheckCollisionRecs(bird,getPipeRectangle(pipe,1));
+        if(isColliding)
+            return true;
+        isColliding= CheckCollisionRecs(bird,getPipeRectangle(pipe,0));
+        if(isColliding)
+            return true;
+    }
+    return false;
+}
+bool checkBirdScoreWithPipes(PipePool *pool,Rectangle bird)
+{
+    for(int i = 0; i < pool->activeCount; i++)
+    {
+        PipePair *pipe = &pool->pipes[i];
+        if(pipe->scored)
+            continue;
+        bool isScoring = CheckCollisionRecs(bird,getScoreRectangle(pipe));
+        if(isScoring)
+        {
+            pipe->scored = true; //only score once per pipe
+            return true;
+        }
+    }
+    return false;
 }
