@@ -51,7 +51,7 @@ void pipes_reset(PipePool *pool)
     for (int i = 0; i < pool->capacity; i++)
     {
         PipePair * pipe = &pool->pipes[i];
-        pipe->x  = SCREEN_WIDTH + 1 * pool->spacing;
+        pipe->x  = SCREEN_WIDTH + i * pool->spacing;
         pipe->width = PIPE_WIDTH;
         pipe->gapSize = PIPE_GAP;
         pipe->gapCenterY = random_gap_center(pipe->gapSize);
