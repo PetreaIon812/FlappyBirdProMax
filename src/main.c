@@ -10,6 +10,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "raylib.h"
 #include "game.h"
 #include "bird.h"
+#include "render.h"
 #include <stdlib.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 
@@ -87,21 +88,7 @@ int main ()
 		}
 		// drawing
 		BeginDrawing();
-
-		// Setup the back buffer for drawing (clear color and depth buffers)
-		ClearBackground(BLACK);
-
-		//Draw the bird
-		DrawRectangle((int)game->bird.position.x, (int)game->bird.position.y,
-	(int)game->bird.width, (int)game->bird.height, YELLOW);
-
-		// draw some text using the default font
-		int textWidth = MeasureText("Press SPACE to start", 20);
-		DrawText("Press SPACE to start", (800- textWidth) / 2, (600 - 20) / 2,20,WHITE);
-
-		// draw our texture to the screen
-		
-		// end the frame and get ready for the next one  (display frame, poll input, etc...)
+			render_game(game);
 		EndDrawing();
 	}
 
