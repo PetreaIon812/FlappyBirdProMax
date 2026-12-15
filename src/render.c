@@ -9,6 +9,20 @@ void render_game(const Game *game)
 {
     ClearBackground(BLACK);
 
+    //draw the pipes
+    for(int i = 0; i< game->pipes->activeCount; i++)
+    {
+        const PipePair *pipe =&game->pipes->pipes[i];
+        float gapTop = pipe->gapCenterY - pipe->gapSize /2;
+        float gapBottom = pipe->gapCenterY + pipe->gapSize /2;
+
+        // top pipe:from the top of the screen down to the gap
+        DrawRectangle((int)pipe->x, 0, (int)pipe->width, (int)gapTop, GREEN);
+        // bottom pipe: from the gap down to the bottom of the screen
+        DrawRectangle((int)pipe->x, (int)gapBottom, (int)pipe->width,
+    (int)(SCREEN_HEIGHT - gapBottom), GREEN);
+    }
+
     //Draw the bird
     DrawRectangle((int)game->bird.position.x, (int)game->bird.position.y,
 (int)game->bird.width, (int)game->bird.height, YELLOW);

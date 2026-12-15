@@ -11,6 +11,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "game.h"
 #include "bird.h"
 #include "render.h"
+#include "pipes.h"
 #include <stdlib.h>
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 
@@ -32,6 +33,15 @@ int main ()
 	//Starting values for the bird
 	game->state = STATE_READY;
 	bird_init(&game->bird);
+	game->pipes = pipes_create(PIPE_CAPACITY);
+	if(game->pipes == NULL)
+	{
+		free(game);
+		CloseWindow();
+		return 1;
+	}
+	pipes_reset(game->pipes);
+	game->pipeSpeed = PIPE_SPEED;
 
 	// Utility function from resource_dir.h to find the resources folder and set it as the current working directory so we can load from it
 	SearchAndSetResourceDir("resources");
@@ -64,6 +74,7 @@ int main ()
 				game->state = STATE_PAUSED;
 			}
 			bird_update(&game->bird, dt);
+			pipes_update(game->pipes, game->pipeSpeed, dt);
 			if(bird_out_of_bounds(&game->bird))
 			{
 				game->bird.alive = false;
@@ -82,6 +93,8 @@ int main ()
 				if(IsKeyPressed(KEY_SPACE))
 				{
 					bird_init(&game->bird);
+					pipes_reset(game->pipes);
+					game->pipeSpeed = PIPE_SPEED;
 					game->state = STATE_READY;
 				}
 			break;
@@ -95,7 +108,9 @@ int main ()
 	// cleanup
 	// unload our texture so it can be cleaned up
 
+	pipes_destroy(game->pipes);
 	free(game);
+
 
 	// destroy the window and cleanup the OpenGL context
 	CloseWindow();
