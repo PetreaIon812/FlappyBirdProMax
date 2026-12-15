@@ -60,3 +60,35 @@ void pipes_reset(PipePool *pool)
     }
     pool->activeCount = pool->capacity;
 }
+
+static float rightmost_x(const PipePool *pool)
+{
+    float maxX = pool ->pipes[0].x;
+    for(int i = 1; i< pool->activeCount; i++)
+    {
+        if(pool-> pipes[i].x > maxX)
+        {
+            maxX = pool->pipes[i].x;
+        }
+    }
+    return maxX;
+}
+
+void pipes_update(PipePool *pool, float speed, float dt)
+{
+    for(int i = 0; i < pool->activeCount; i++)
+    {
+        PipePair *pipe = &pool->pipes[i];
+
+        //move left
+        pipe->x -= speed * dt;
+
+        //Fully off the left edge? recycle it to the back of the line.
+        if(pipe->x + pipe->width < 0)
+        {
+            pipe->x = rightmost_x(pool) + pool-> spacing;
+            pipe->gapCenterY = random_gap_center(pipe->gapSize);
+            pipe-> scored = false;
+        }
+    }
+}

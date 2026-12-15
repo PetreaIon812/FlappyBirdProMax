@@ -41,6 +41,7 @@ int main ()
 		return 1;
 	}
 	pipes_reset(game->pipes);
+	game->pipeSpeed = PIPE_SPEED;
 
 	// Utility function from resource_dir.h to find the resources folder and set it as the current working directory so we can load from it
 	SearchAndSetResourceDir("resources");
@@ -73,6 +74,7 @@ int main ()
 				game->state = STATE_PAUSED;
 			}
 			bird_update(&game->bird, dt);
+			pipes_update(game->pipes, game->pipeSpeed, dt);
 			if(bird_out_of_bounds(&game->bird))
 			{
 				game->bird.alive = false;
@@ -92,6 +94,7 @@ int main ()
 				{
 					bird_init(&game->bird);
 					pipes_reset(game->pipes);
+					game->pipeSpeed = PIPE_SPEED;
 					game->state = STATE_READY;
 				}
 			break;
