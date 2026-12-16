@@ -1,161 +1,197 @@
-# Raylib-Quickstart
-A simple cross platform template for setting up a project with the bleeding edge raylib code.
-Works with C or C++.
+# FlappyBirdProMax
 
-# Basic Setup
-Download this repository to get started.
+A small Flappy Bird clone written in C with [raylib](https://www.raylib.com/).
+Fly the bird through an endless stream of pipes, score a point for every gap you
+clear, and try to beat your best score — which is saved between runs.
 
-You can download the zip file of the repository from the Green Code button on github. This is the simplest way to get the template to start from.
-Once you have downloaded the template, rename it to your project name.
+## Gameplay and controls
 
-or
+| Input | Action |
+|---|---|
+| `SPACE` | Start the game from the ready screen; flap while playing; restart after game over |
+| `P` | Pause / resume during play |
+| `ESC` | Close the window |
 
-Clone the repository with git, from the url
+Rules and behaviour:
+
+- **Bird physics** — gravity pulls the bird down, `SPACE` gives it an upward
+  impulse, and falling speed is capped at `MAX_FALL_SPEED`.
+- **Pipes** — a fixed pool of 5 pipe pairs scrolls right-to-left at a constant
+  speed. A pipe that leaves the left edge is recycled to the back of the line
+  with a new random gap position.
+- **Collision** — touching the top or bottom pipe, the ceiling, or the floor
+  ends the run and shows the Game Over screen.
+- **Scoring** — each pipe has a score rectangle just past its right edge, as
+  tall as the gap. Passing through it while inside the gap awards exactly one
+  point per pipe.
+- **Best score** — tracked live whenever the current score beats it, shown on
+  the ready, playing, and game-over screens, and saved across runs.
+
+## Implementation notes
+
+- **State machine** — `READY`, `PLAYING`, `PAUSED`, `GAME_OVER` (`GameState` in
+  `src/game.h`, transitions in `src/main.c`).
+- **Pipe pooling** — pipes are allocated once (`pipes_create`) and recycled
+  (`pipes_update` → `rightmost_x`) instead of being allocated and freed during
+  play. Each pipe stores its top pipe, bottom pipe, and score rectangles, which
+  are refreshed every frame.
+- **Score sensor** — `getScoreRectangle` builds a gap-tall, 10 px wide sensor
+  just past the pipe's right edge, and `checkBirdScoreWithPipes` uses the same
+  rectangle-overlap approach as the pipe collision check. `PipePair.scored`
+  guarantees one point per pipe.
+- **Best-score persistence** — stored as a plain integer in
+  `bestscore.dat` next to the executable. `highscore_load` returns `0` for a
+  missing, empty, or malformed file, so a bad file never stops the game.
+  `highscore_save` is best-effort: if the file cannot be written, the game
+  keeps running with the best score in memory.
+
+## Project structure
+
 ```
-https://github.com/raylib-extras/raylib-quickstart.git
-```
-
-If you are using a command line git client you can use the command below to download and rename the template in one step
-```
-git clone https://github.com/raylib-extras/raylib-quickstart.git [name-for-your-project-here]
-```
-
-# Naming projects
-* Replace the placeholder with your desired project name when running the git clone command above.
-* __Do not name your game project 'raylib', it will conflict with the raylib library.__
-* If you have used custom game name with __git clone__, there is no need to rename it again.
-
-
-## Supported Platforms
-Quickstart supports the main 3 desktop platforms:
-* Windows
-* Linux
-* MacOS
-
-# VSCode Users (all platforms)
-*Note* You must have a compiler toolchain installed in addition to vscode.
-
-1. Download the quickstart
-2. Rename the folder to your game name
-3. Open the folder in VSCode
-4. Run the build task ( CTRL+SHIFT+B or F5 )
-5. You are good to go
-
-# Windows Users
-There are two compiler toolchains available for windows, MinGW-W64 (a free compiler using GCC), and Microsoft Visual Studio
-## Using MinGW-W64
-* Rename the folder to your game name
-* Double click the `build-MinGW-W64.bat` file
-* CD into the folder in your terminal
-  * if you are using the W64devkit and have not added it to your system path environment variable, you must use the W64devkit.exe terminal, not CMD.exe
-  * If you want to use cmd.exe or any other terminal, please make sure that gcc/mingw-W64 is in your path environment variable.
-* run `make`
-* You are good to go
-
-### Note on MinGW-64 versions
-Make sure you have a modern version of MinGW-W64 (not mingw).
-The best place to get it is from the W64devkit from
-https://github.com/skeeto/w64devkit/releases
-
-or the version installed with the raylib installer
-
-#### If you have installed raylib from the installer
-Make sure you have added the path
-
-`C:\raylib\w64devkit\bin`
-
-To your path environment variable so that the compiler that came with raylib can be found.
-
-DO NOT INSTALL ANOTHER MinGW-W64 from another source such as msys2, you don't need it.
-
-## Microsoft Visual Studio 2026
-* Rename the folder to your game name
-* Run `build-VisualStudio2026.bat`
-* double click the `.slnx` file that is generated
-* develop your game
-* you are good to go
-
-# Linux Users
-* Rename the folder to your game name
-* CD into the build folder
-* run `./premake5 gmake`
-* CD back to the root
-* run `make`
-* you are good to go
-
-# MacOS Users
-* Rename the folder to your game name
-* CD into the build folder
-* run `./premake5.osx gmake`
-* CD back to the root
-* run `make`
-* you are good to go
-
-# Output files
-The built code will be in the bin dir
-
-# Working directories and the resources folder
-The example uses a utility function from `path_utils.h` that will find the resources dir and set it as the current working directory. This is very useful when starting out. If you wish to manage your own working directory you can simply remove the call to the function and the header.
-
-# Changing to C++
-Simply rename `src/main.c` to `src/main.cpp` and re-run the steps above and do a clean build.
-
-# Using your own code
-Simply remove `src/main.c` and replace it with your code, and re-run the steps above and do a clean build.
-
-# Building for other OpenGL targets
-If you need to build for a different OpenGL version than the default (OpenGL 3.3) you can specify an OpenGL version in your premake command line. Just modify the bat file or add the following to your command line
-
-## For OpenGL 1.1
-`--graphics=opengl11`
-
-## For OpenGL 2.1
-`--graphics=opengl21`
-
-## For OpenGL 4.3
-`--graphics=opengl43`
-
-## For OpenGLES 2.0
-`--graphics=opengles2`
-
-## For OpenGLES 3.0
-`--graphics=opengles3`
-
-## For Software Rendering
-`--graphics=software`
-
-*Note*
-Sofware rendering does not work with glfw, use Win32 or SDL platforms
-`--backend=win32`
-
-# Adding External Libraries 
-
-Quickstart is intentionally minimal — it only includes what is required to compile and run a basic raylib project.  
-If you want to use extra libraries, you can add them to the `build/premake5.lua` file yourself using the links function.
-
-You can find the documentation for the links function here https://premake.github.io/docs/links/
-
-### Example: adding the required libraries for tinyfiledialogs on Windows
-tinyfiledialogs requires extra Windows system libraries.
-The premake file uses filters to define options that are platform specific
-https://premake.github.io/docs/Filters/
-
-Using the windows filter adds these libraries only to the windows build.
-```
-filter "system:windows"
-    links {
-        "Comdlg32",
-        "User32",
-        "Ole32",
-        "Shell32"
-    }
+src/
+  main.c         entry point, game loop, state transitions, score/best tracking
+  game.h         constants, Game/PipePool/PipePair/Bird structs, GameState enum
+  bird.c/.h      bird init, flap, physics update, bounds check, bird rectangle
+  pipes.c/.h     pipe pool create/destroy/reset/update, pipe/score rectangles,
+                 collision and scoring checks
+  highscore.c/.h best score load/save with missing/malformed handling
+  render.c/.h    draws pipes, bird, state text, current score and best score
+  resource_dir.h raylib resource-directory helper (from raylib-quickstart)
+  application.rc, icon.ico   Windows application icon
+resources/
+  wabbit_alpha.png   leftover template asset (not used by the current renderer)
+build/               premake scripts, premake binaries, raylib checkout (after first build)
 ```
 
-### Cross-platform reminder
-If you add a library, make sure to add its required dependencies for all platforms you plan to support (Windows, Linux, MacOS).
-Different libraries will have different dependencies on different platforms.
+## Building and running
 
+### Requirements
 
-# License
-Raylib-Quickstart by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit https://creativecommons.org/publicdomain/zero/1.0/
+- A C compiler (GCC/Clang/MinGW or MSVC) and `make`/`mingw32-make` for the
+  Makefile targets.
+- **Internet access on the first configure/build**: premake automatically
+  downloads raylib into `build/external/raylib-master` if it is not already
+  present. raylib is not committed to this repository.
+- **Keep the repository folder named `FlappyBirdProMax`**. premake derives the
+  workspace, generated makefile, solution, and executable name from the folder
+  name; renaming the folder changes the generated binary name.
 
+### Linux
+
+```bash
+cd build
+./premake5 gmake
+cd ..
+make
+./bin/Debug/FlappyBirdProMax
+```
+
+Other configurations: `make config=release_x64` (output in `bin/Release/`),
+`make clean`.
+
+### macOS
+
+```bash
+cd build
+./premake5.osx gmake
+cd ..
+make
+./bin/Debug/FlappyBirdProMax
+```
+
+### Windows (MinGW-w64)
+
+1. Run `build-MinGW-W64.bat` (runs `premake5.exe gmake` and cleans stale objects).
+2. From the repository root, run `mingw32-make`.
+3. Run `bin\Debug\FlappyBirdProMax.exe`.
+
+### Windows (Visual Studio 2022 / 2026)
+
+1. Run `build-VisualStudio2022.bat` or `build-VisualStudio2026.bat`. This
+   generates the `.sln` / `.slnx` solution in the repository root.
+2. Open the generated solution in Visual Studio, select the game project as the
+   startup project, and build/run.
+
+### Where the best score is stored
+
+`bestscore.dat` is created beside the executable, for example:
+
+- Linux/macOS: `bin/Debug/bestscore.dat`
+- Windows: `bin\Debug\bestscore.dat`
+
+Delete the file to reset the best score.
+
+## Contribution table
+
+| Member | Implemented modules / functions | Tests performed |
+|---|---|---|
+| Petrea Ion (`PetreaIon812`) | Project setup; bird–pipe collision (`getBirdRectangle`, `getPipeRectangle`, `checkBirdCollisionWithPipes`); score rectangle and scoring (`PipePair.scoreRectangle`, `getScoreRectangle`, `checkBirdScoreWithPipes`); persistent best score (`highscore_load`, `highscore_save`, tracking/saving in `main.c`, best-score UI in `render.c`) | High-score edge-case tests: missing, empty, valid, whitespace-padded, non-numeric, negative, trailing-garbage, overflow, save/reload round trip, unwritable path, `NULL` path/save; clean-clone build verification; manual playtest of collision, scoring, pause, game over/restart and persistence |
+| Marius (`maryustabacari1234-cyber`) | Game data structures (`game.h`); bird physics and flap (`bird.c/.h`); state machine and rendering split (`main.c`, `render.c/.h`); pipe pool, random gaps, movement and recycling (`pipes.c/.h`); floor/ceiling end condition and restart | Manual gameplay checks: flap and gravity, fall-speed cap, pause/resume, pipe scrolling and recycling, bounds game over and restart |
+
+## Test checklist
+
+Mark each item after running the game. All checks use the normal game code; no
+separate test build is required.
+
+### Build and startup
+
+- [ ] A fresh clone builds by following the steps above, without any local
+      paths or pre-existing raylib checkout.
+- [ ] The game opens at the **ready** screen showing "Press SPACE to start"
+      and the current best score (0 on a first run).
+
+### Core gameplay
+
+- [ ] `SPACE` starts the run; pressing `SPACE` while playing flaps the bird
+      upward, gravity pulls it down, and fall speed levels off at the cap.
+- [ ] Pipes scroll smoothly from right to left; all 5 pipes recycle to the
+      back of the line at spaced intervals, with varying gap positions.
+- [ ] `P` pauses and resumes; bird and pipes stay frozen while paused.
+- [ ] Touching a pipe ends the run and shows **GAME OVER** with the run's
+      `SCORE` and `BEST`.
+- [ ] Hitting the floor and hitting the ceiling each end the run.
+- [ ] Pressing `SPACE` on **GAME OVER** returns to the ready screen, resets the
+      run score to 0, and starts a fresh run.
+
+### Scoring
+
+- [ ] Passing through a pipe gap adds exactly 1 point per pipe, shown centered
+      at the top during play.
+- [ ] A single pipe cannot be scored twice.
+- [ ] Crashing into a pipe edge on the same frame does not award a point.
+- [ ] `BEST` updates live when the current score passes it and never decreases
+      when the run is restarted.
+
+### Persistence and robustness (rare cases)
+
+- [ ] Finish a run with a new best score, close the game, and reopen it:
+      `BEST` still shows the saved value.
+- [ ] **Missing file:** delete `bestscore.dat` next to the executable and run:
+      `BEST` is 0 and the game is fully playable.
+- [ ] **Malformed file:** write invalid content (for example `abc`, `-5`,
+      `12abc`, or an empty file) to `bestscore.dat` and run: `BEST` is 0 and
+      the game is fully playable. Beating it writes a valid value back.
+- [ ] **Save failure:** make the executable's folder read-only (for example
+      `chmod a-w bin/Debug`) and play: the game still runs and tracks `BEST`
+      in memory; saving is silently skipped. Restore write permission
+      afterwards (`chmod u+w bin/Debug`).
+
+Quick manual setup for the rare cases (Linux/macOS, debug build):
+
+```bash
+# malformed file
+printf '12abc\n' > bin/Debug/bestscore.dat
+
+# missing file
+rm -f bin/Debug/bestscore.dat
+
+# force save failure, then restore
+chmod a-w bin/Debug
+# ... run the game ...
+chmod u+w bin/Debug
+```
+
+## Credits
+
+Built on the [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart)
+template (CC0 1.0) and uses [raylib](https://www.raylib.com/) (MIT license).
